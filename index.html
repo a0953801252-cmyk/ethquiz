@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>如果我是台灣神明？</title>
+
+  <style>
+    :root{
+      --ink:#1c1b1a;
+      --muted:#6d6a66;
+      --paper:#fbf6ea;
+      --paper-2:#f3ead6;
+      --line:rgba(28,27,26,.18);
+      --seal:#a31818;
+      --shadow: 0 16px 40px rgba(0,0,0,.10);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(163,24,24,.06), transparent 55%),
+        radial-gradient(900px 500px at 90% 15%, rgba(28,27,26,.06), transparent 60%),
+        linear-gradient(180deg, #f5efe0 0%, #efe6d4 40%, #ece2cf 100%);
+      font-family: system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;
+      line-height: 1.65;
+    }
+    .wrap{ min-height:100dvh; display:grid; place-items:center; padding:22px 14px; }
+    .screen{ display:none; width:min(980px,100%); }
+    .screen.is-active{ display:block; }
+
+    .paper{
+      background:
+        linear-gradient(0deg, rgba(255,255,255,.35), rgba(255,255,255,.35)),
+        radial-gradient(1200px 800px at 50% 0%, rgba(0,0,0,.06), transparent 55%),
+        radial-gradient(900px 700px at 90% 70%, rgba(163,24,24,.05), transparent 60%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .paper:before,.paper:after{
+      content:"";
+      position:absolute;
+      width:180px;height:180px;
+      border:1px solid rgba(28,27,26,.10);
+      border-radius:22px;
+      opacity:.45;
+      pointer-events:none;
+    }
+    .paper:before{ left:-70px; top:-70px; transform: rotate(10deg); }
+    .paper:after{ right:-70px; bottom:-70px; transform: rotate(10deg); }
+
+    .muted{ color:var(--muted); }
+    .small{ font-size:.95rem; }
+
+    .btn{
+      padding:11px 14px;
+      border-radius:14px;
+      border:1px solid rgba(28,27,26,.22);
+      cursor:pointer;
+      font-weight:650;
+      letter-spacing:.02em;
+      background: transparent;
+      color: var(--ink);
+    }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+    .btn-primary{ background:var(--ink); color:#fff; border-color: rgba(28,27,26,.35); }
+    .btn-ghost{ background: rgba(255,255,255,.35); }
+
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+    @media (max-width:520px){
+      .paper{ padding:14px; }
+      .btn{ width:100%; }
+      .row{
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(180deg, rgba(251,246,234,.2), rgba(251,246,234,.95));
+        padding: 10px 0;
+        border-top: 1px solid rgba(28,27,26,.10);
+      }
+    }
+
+    /* ===== 封面 ===== */
+    .hero{ padding:22px 18px 18px; }
+    .seal{
+      position:absolute; right:16px; top:16px;
+      width:48px;height:48px; display:grid; place-items:center;
+      border-radius:14px;
+      background: rgba(163,24,24,.92);
+      color:#fff;
+      font-weight:800;
+      box-shadow: 0 10px 24px rgba(163,24,24,.18);
+      transform: rotate(8deg);
+    }
+    .hero-kicker{ font-weight:700; letter-spacing:.18em; color: rgba(28,27,26,.75); }
+    .hero-title{
+      margin: 8px 0 8px;
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-family: "Noto Serif TC","Songti TC","PMingLiU",serif;
+      letter-spacing:.06em;
+    }
+    .hero-sub{ margin:0; color:var(--muted); }
+    .hero-illust{
+      margin-top:18px;
+      height:220px;
+      border-radius:16px;
+      border:1px dashed rgba(28,27,26,.18);
+      display:grid;
+      place-items:center;
+      color: rgba(28,27,26,.8);
+      background: rgba(255,255,255,.28);
+      overflow:hidden;
+    }
+    .hero-actions{ margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; }
+    .how{
+      margin-top:14px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(28,27,26,.10);
+      background: rgba(255,255,255,.25);
+    }
+
+    /* ===== 顶栏 ===== */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding-bottom:12px; border-bottom:1px solid rgba(28,27,26,.10); margin-bottom:12px;
+    }
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .brand-mark{
+      width:40px;height:40px; border-radius:14px;
+      display:grid; place-items:center;
+      border:1px solid rgba(28,27,26,.18);
+      background: rgba(255,255,255,.35);
+      font-family: "Noto Serif TC","PMingLiU",serif;
+      font-weight:800;
+    }
+    .brand-title{ font-weight:800; font-family:"Noto Serif TC","PMingLiU",serif; letter-spacing:.08em; }
+    .brand-sub{ margin-top:2px; }
+
+    /* ===== 題目 ===== */
+    .q{ padding: 6px 0 0; }
+    .q-title{
+      font-size: 1.14rem;
+      font-weight: 800;
+      font-family: "Noto Serif TC","PMingLiU",serif;
+      letter-spacing: .04em;
+    }
+    .q-illust{
+      margin-top:12px;
+      height:160px;
+      border-radius:16px;
+      border:1px dashed rgba(28,27,26,.16);
+      background: rgba(255,255,255,.22);
+      display:grid;
+      place-items:center;
+      color: rgba(28,27,26,.75);
+      overflow:hidden;
+    }
+    .q-illust svg{ width:100%; height:100%; }
+    .opts{ display:grid; gap:10px; margin-top:12px; }
+    label.opt{
+      display:flex; gap:10px; align-items:flex-start;
+      cursor:pointer;
+      border: 1px solid rgba(28,27,26,.12);
+      background: rgba(255,255,255,.24);
+      padding: 12px;
+      border-radius: 16px;
+      transition: transform .08s ease, border-color .08s ease, background .08s ease;
+    }
+    label.opt:hover{
+      transform: translateY(-1px);
+      border-color: rgba(28,27,26,.20);
+      background: rgba(255,255,255,.30);
+    }
+    input[type="radio"]{ margin-top:4px; }
+
+    /* ===== 結果 ===== */
+    .result{ margin-top:18px; padding-top:18px; border-top:1px solid rgba(28,27,26,.10); display:none; }
+    .grid{ display:grid; gap:14px; grid-template-columns: 1.3fr 1fr; }
+    @media (max-width:860px){ .grid{ grid-template-columns: 1fr; } }
+    .r-card{ border:1px solid rgba(28,27,26,.12); border-radius:18px; padding:14px; background: rgba(255,255,255,.22); }
+    .r-head{ display:flex; gap:12px; align-items:flex-start; }
+    .r-img{ width:140px; height:140px; border-radius:16px; object-fit:cover; object-position:center 18%; border:1px solid rgba(28,27,26,.12); background: rgba(255,255,255,.35); cursor: zoom-in; }
+    @media (max-width:520px){ .r-img{ width:96px; height:96px; } }
+    .pill{ display:inline-block; border:1px solid rgba(28,27,26,.18); border-radius:999px; padding:2px 10px; margin-right:6px; margin-top:6px; font-size:.92rem; background: rgba(255,255,255,.20); }
+    .bar{ height:10px; background: rgba(28,27,26,.08); border-radius:999px; overflow:hidden; }
+    .bar>div{ height:100%; background: var(--ink); width:0%; }
+
+    .poem{
+      font-size: 1.04rem;
+      line-height: 1.75;
+      padding: 10px 12px;
+      border: 1px solid rgba(28,27,26,.10);
+      border-radius: 16px;
+      background: rgba(255,255,255,.22);
+    }
+    .oracle{ margin-top:10px; }
+    .oracle-title{ font-weight:800; margin-bottom:6px; font-family:"Noto Serif TC","PMingLiU",serif; }
+    .oracle ul{ margin:0; padding-left:18px; }
+    .paper-foot{ margin-top:14px; padding-top:12px; border-top: 1px solid rgba(28,27,26,.08); }
+
+    /* modal */
+    .modal{ position:fixed; inset:0; display:none; z-index:9999; }
+    .modal[aria-hidden="false"]{ display:block; }
+    .modal-backdrop{ position:absolute; inset:0; background: rgba(0,0,0,.55); }
+    .modal-panel{ position:relative; width:min(92vw,720px); margin: 6vh auto 0; background:#fff; border-radius:18px; overflow:hidden; border:1px solid #eee; }
+    .modal-close{ position:absolute; right:10px; top:10px; width:38px; height:38px; border-radius:12px; border:1px solid #eee; background:#fff; cursor:pointer; }
+    #modalImg{ width:100%; height:auto; display:block; }
+    .modal-caption{ padding: 12px 14px; }
+    .modal-title{ font-weight:700; }
+    .modal-hint{ color:#666; font-size:.95rem; margin-top:4px; }
+
+    /* draw overlay */
+    .draw{ position:fixed; inset:0; display:none; z-index:9998; }
+    .draw[aria-hidden="false"]{ display:grid; place-items:center; background: rgba(0,0,0,.45); }
+    .draw-card{ width:min(90vw,420px); background:#fff; border-radius:18px; padding:16px 16px 14px; border:1px solid #eee; text-align:center; }
+    .draw-title{ font-weight:800; font-size:1.15rem; }
+    .draw-sub{ color:#666; margin-top:8px; font-size:.95rem; }
+    .sticks{ display:flex; justify-content:center; gap:10px; margin:14px 0 2px; height:64px; align-items:flex-end; }
+    .stick{ width:10px; height:54px; border-radius:999px; background:#222; transform-origin: bottom; animation: shake .38s ease-in-out infinite; }
+    .stick:nth-child(2){ animation-delay:.06s; height:58px; }
+    .stick:nth-child(3){ animation-delay:.12s; height:62px; }
+    .stick:nth-child(4){ animation-delay:.18s; height:58px; }
+    .stick:nth-child(5){ animation-delay:.24s; height:54px; }
+    @keyframes shake{ 0%{ transform: rotate(-6deg);} 50%{ transform: rotate(6deg);} 100%{ transform: rotate(-6deg);} }
+
+    .result.reveal{ animation: reveal .35s ease-out; transform-origin: top; }
+    @keyframes reveal{ from{ transform: translateY(10px); opacity:.2 } to{ transform: translateY(0); opacity:1 } }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- 封面 -->
+    <section id="screenCover" class="screen is-active">
+      <div class="paper hero">
+        <div class="seal" aria-hidden="true">籤</div>
+
+        <div class="hero-top">
+          <div class="hero-kicker">民俗性格測驗</div>
+          <h1 class="hero-title">你像哪位台灣神明？</h1>
+          <p class="hero-sub">抽一支籤，看看你的守護神格與近期運勢。</p>
+        </div>
+
+        <div class="hero-illust" id="coverIllust" aria-hidden="true"></div>
+
+        <div class="hero-actions">
+          <button id="startBtn" class="btn btn-primary">開始抽籤</button>
+          <button id="coverHowBtn" class="btn btn-ghost" type="button">玩法說明</button>
+        </div>
+
+        <div id="coverHow" class="how" hidden>
+          <ul>
+            <li>每題選 1 個最貼近你的選項</li>
+            <li>逐題作答：上一題／下一題</li>
+            <li>最後揭曉主結果＋可能的相似第二名</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作答 -->
+    <section id="screenQuiz" class="screen">
+      <div class="paper">
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">福</span>
+            <div class="brand-text">
+              <div class="brand-title">台灣神明性格籤</div>
+              <div class="brand-sub muted" id="progress"></div>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="resetBtn" type="button" class="btn btn-ghost">回封面</button>
+          </div>
+        </header>
+
+        <main>
+          <div id="quiz"></div>
+
+          <div class="row">
+            <button id="prevBtn" type="button" class="btn btn-ghost">上一題</button>
+            <button id="nextBtn" type="button" class="btn btn-primary">下一題</button>
+            <button id="submitBtn" type="button" class="btn btn-primary" disabled>看結果</button>
+          </div>
+
+          <div id="result" class="result"></div>
+        </main>
+
+        <footer class="paper-foot muted small">
+          提醒：本測驗為趣味內容；插畫為內建 SVG，可自行替換。
+        </footer>
+      </div>
+    </section>
+  </div>
+
+  <!-- 抽籤遮罩 -->
+  <div id="drawOverlay" class="draw" aria-hidden="true">
+    <div class="draw-card">
+      <div class="draw-title">抽籤中…</div>
+      <div class="sticks" aria-hidden="true">
+        <div class="stick"></div><div class="stick"></div><div class="stick"></div><div class="stick"></div><div class="stick"></div>
+      </div>
+      <div class="draw-sub">請稍候揭曉</div>
+    </div>
+  </div>
+
+  <!-- 點圖放大 -->
+  <div id="imgModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalCloseBtn" aria-label="關閉">✕</button>
+      <img id="modalImg" alt="">
+      <div class="modal-caption">
+        <div id="modalTitle" class="modal-title"></div>
+        <div class="modal-hint">點空白處或按 ESC 可關閉</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ====== 神明資料（圖片請放在你本地 images/）======
+  const DEITIES = [
+    { id:"guanyin", name:"觀音菩薩", tags:["同理","內斂守護","柔中帶剛"],
+      desc:`
+        <div class="poem">心靜如水照人間，<br>你不喧嘩也不爭。<br>風浪來時先扶人，<br>功成之後退一步。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「定海神針型」：越亂你越能穩住局。</li>
+          <li>近期運勢：適合收斂能量、把自己照顧好再照顧別人。</li>
+          <li>提醒：別把所有人的情緒都扛成你的責任。</li>
+        </ul></div>`,
+      imageUrl:"images/guanyin.jpg",
+      imageCaption:"圖為淡水緣道觀音廟的千手千眼觀音，高30.3公尺，獲金氏世界紀錄認證為「最大鋼製雕塑」。"
+    },
+    { id:"mazu", name:"媽祖", tags:["照顧群體","責任感","凝聚人心"],
+      desc:`
+        <div class="poem">一聲招呼眾心齊，<br>你在之處就安心。<br>先把人穩事自順，<br>你是團隊的靠山。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「帶隊護航型」：擅長把散的人心收回來。</li>
+          <li>近期運勢：適合主導協作、整合資源，事情會越做越順。</li>
+          <li>提醒：別把所有麻煩都攬身上，學會分工。</li>
+        </ul></div>`,
+      imageUrl:"images/mazu.jpg",
+      imageCaption:"圖為台中大甲鎮瀾宮的翡翠媽祖，是鎮宮之寶，象徵兩岸媽祖信仰的連結。"
+    },
+    { id:"chenghuang", name:"城隍爺", tags:["規範","公正","守底線"],
+      desc:`
+        <div class="poem">公道自在人心秤，<br>你不偏袒也不寬。<br>規矩立得眾人安，<br>底線守住福自來。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「秩序把關型」：你出手，事情就不會歪。</li>
+          <li>近期運勢：適合訂規範、收尾、把流程做完整。</li>
+          <li>提醒：標準很重要，但也要留一點彈性給人。</li>
+        </ul></div>`,
+      imageUrl:"images/chenghuang.jpg",
+      imageCaption:"圖為嘉義城隍廟的城隍尊神，被敕封為綏靖侯。"
+    },
+    { id:"guanyu", name:"關聖帝君", tags:["義氣","決斷","行動派"],
+      desc:`
+        <div class="poem">話不多，事要成，<br>說到做到最要緊。<br>遇見不公拔刀起，<br>義字當頭路自明。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「扛責衝鋒型」：你上場，進度就會動。</li>
+          <li>近期運勢：適合做決策、談條件、推進卡關的事。</li>
+          <li>提醒：別因急而硬推，先確認共識再快攻。</li>
+        </ul></div>`,
+      imageUrl:"images/guanyu.jpg",
+      imageCaption:"圖為新北金瓜石勸濟堂的關聖帝君（廟頂關公像）。"
+    },
+    { id:"wenshu", name:"文昌帝君", tags:["思考","策略","方法控"],
+      desc:`
+        <div class="poem">一盞明燈照迷津，<br>你先想透再出門。<br>拆題作法皆有路，<br>慢一步，反而更穩。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「軍師規劃型」：你一整理，大家立刻清楚。</li>
+          <li>近期運勢：適合讀書、寫企劃、做架構；越做越順手。</li>
+          <li>提醒：別因追求完美而延遲出手，先做出一版再精修。</li>
+        </ul></div>`,
+      imageUrl:"images/wenshu.jpg",
+      imageCaption:"圖為台中大甲文昌祠的文昌帝君。"
+    },
+    { id:"taizi", name:"太子爺（三太子）", tags:["創意","突破","不照劇本"],
+      desc:`
+        <div class="poem">天馬行空不怕錯，<br>你來一筆局就活。<br>舊路太窄你不走，<br>另闢新徑見乾坤。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「破框開局型」：你一出招，大家都醒了。</li>
+          <li>近期運勢：適合提案、創作、嘗試新路線，容易有驚喜。</li>
+          <li>提醒：創意要落地，記得找一位「土地公型」合夥人。</li>
+        </ul></div>`,
+      imageUrl:"images/taizi.jpg",
+      imageCaption:"圖為台南新營太子宮的哪吒三太子（中壇元帥）。"
+    },
+    { id:"tudigong", name:"土地公", tags:["務實","穩定","把日子過好"],
+      desc:`
+        <div class="poem">不求轟轟烈烈名，<br>只求步步踏得穩。<br>柴米油鹽皆功夫，<br>你把平凡過成贏。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「落地收成型」：你做的事，看得到成果。</li>
+          <li>近期運勢：適合存錢、整理生活、收尾與維護，越做越安心。</li>
+          <li>提醒：別把「穩」變成「不敢變」，偶爾也可以小冒險。</li>
+        </ul></div>`,
+      imageUrl:"images/tudigong.jpg",
+      imageCaption:"圖為宜蘭四結福德廟巨型銅雕土地公（地標之一）。"
+    },
+    { id:"wangye", name:"王爺（千歲）", tags:["臨場感","危機處理","敢面對風險"],
+      desc:`
+        <div class="poem">風雨來時你不躲，<br>越急越能想得妥。<br>先把現場救起來，<br>後面再談怎麼走。</div>
+        <div class="oracle"><div class="oracle-title">解曰</div><ul>
+          <li>你是「救火應變型」：突發狀況你反而最有戰力。</li>
+          <li>近期運勢：適合處理臨時任務、談判、跑流程；越忙越順。</li>
+          <li>提醒：救火後要記得休息，不然容易過勞。</li>
+        </ul></div>`,
+      imageUrl:"images/wangye.jpg",
+      imageCaption:"圖為台南普濟殿的威靈王池府千歲。"
+    },
+  ];
+
+  const QUESTIONS = [
+    { id:"q1", text:"小組報告快到期限，但大家在群組裡各說各話，你通常會？",
+      options:[
+        { text:"先私訊安撫大家，讓氣氛不要太躁動", weights:{ guanyin:2, mazu:1 } },
+        { text:"直接在群組整理方向、分配誰做什麼", weights:{ mazu:2, guanyu:1 } },
+        { text:"把規則、時程、責任列清楚，避免混亂", weights:{ chenghuang:2, guanyu:1 } },
+        { text:"先做出一版給大家看，邊做邊修", weights:{ guanyu:2, wangye:1 } },
+      ]},
+    { id:"q2", text:"遇到一個你從沒做過的事情，你比較偏向？",
+      options:[
+        { text:"先搞懂整個流程和原理再開始", weights:{ wenshu:2, chenghuang:1 } },
+        { text:"覺得有趣就先試試看，錯了再說", weights:{ taizi:2, wangye:1 } },
+        { text:"看時間、錢、體力夠不夠再決定", weights:{ tudigong:2, chenghuang:1 } },
+        { text:"先上再說，實戰最重要", weights:{ wangye:2, guanyu:1 } },
+      ]},
+    { id:"q3", text:"朋友最常怎麼形容你？",
+      options:[
+        { text:"很貼心，情緒低落時會想到你", weights:{ guanyin:2, mazu:1 } },
+        { text:"很會帶氣氛，點子多又敢試", weights:{ taizi:2, wangye:1 } },
+        { text:"很可靠，可以放心找你幫忙", weights:{ guanyu:2, chenghuang:1 } },
+        { text:"很務實，知道怎麼做比較好", weights:{ tudigong:2, wenshu:1 } },
+      ]},
+    { id:"q4", text:"如果你覺得某個規定很不合理，你會？",
+      options:[
+        { text:"先忍一下，避免衝突傷到人", weights:{ guanyin:2 } },
+        { text:"試著找老師／主管協調看看", weights:{ mazu:2, wenshu:1 } },
+        { text:"不合理也先照規定來", weights:{ chenghuang:2 } },
+        { text:"直接反映，甚至挑戰這個規定", weights:{ taizi:2, guanyu:1 } },
+      ]},
+    { id:"q5", text:"你在做重要決定時，最在意的是？",
+      options:[
+        { text:"會不會讓誰受傷或被忽略", weights:{ guanyin:2, chenghuang:1 } },
+        { text:"對整個團體是不是最好", weights:{ mazu:2, guanyin:1 } },
+        { text:"合不合理、站不站得住腳", weights:{ chenghuang:2, wenshu:1 } },
+        { text:"能不能快點解決問題", weights:{ guanyu:2, wangye:1 } },
+      ]},
+    { id:"q6", text:"你覺得自己比較強的是哪一種能力？",
+      options:[
+        { text:"把複雜事情想清楚", weights:{ wenshu:2 } },
+        { text:"想到別人沒想到的做法", weights:{ taizi:2 } },
+        { text:"把生活過好、把事情落地", weights:{ tudigong:2 } },
+        { text:"臨時出狀況也能撐住", weights:{ wangye:2 } },
+      ]},
+    { id:"q7", text:"在一個團隊裡，你比較像哪種角色？",
+      options:[
+        { text:"傾聽者，讓每個人被理解", weights:{ guanyin:2, mazu:1 } },
+        { text:"核心成員，串起大家", weights:{ mazu:2, guanyu:1 } },
+        { text:"把關的人，沒規則不行", weights:{ chenghuang:2, wenshu:1 } },
+        { text:"行動派，有事我先來", weights:{ guanyu:2, wangye:1 } },
+      ]},
+    { id:"q8", text:"壓力很大的時候，你通常會？",
+      options:[
+        { text:"自己消化，不太跟人說", weights:{ guanyin:2, wenshu:1 } },
+        { text:"找信任的人一起撐", weights:{ mazu:2, guanyin:1 } },
+        { text:"照流程撐過去，撐完再說", weights:{ chenghuang:2, tudigong:1 } },
+        { text:"越有壓力越想動起來", weights:{ taizi:2, wangye:1 } },
+      ]},
+    { id:"q9", text:"你對「計畫」的態度比較像？",
+      options:[
+        { text:"一定要先想清楚架構", weights:{ wenshu:2, chenghuang:1 } },
+        { text:"有方向就好，細節再說", weights:{ wangye:2, taizi:1 } },
+        { text:"能做就好，不用太複雜", weights:{ tudigong:2 } },
+        { text:"常常臨時改，跟著感覺走", weights:{ taizi:2, guanyu:1 } },
+      ]},
+    { id:"q10", text:"你最受不了哪種狀況？",
+      options:[
+        { text:"被別人忽略情緒或冷處理", weights:{ guanyin:2, mazu:1 } },
+        { text:"團隊很冷漠，各做各的", weights:{ mazu:2 } },
+        { text:"沒有規則、標準一直變", weights:{ chenghuang:2, guanyu:1 } },
+        { text:"拖拖拉拉、一直空談", weights:{ guanyu:2, wangye:1 } },
+      ]},
+    { id:"q11", text:"如果朋友突然遇到麻煩，你通常會？",
+      options:[
+        { text:"先陪他，讓他不要崩潰", weights:{ guanyin:2 } },
+        { text:"幫忙找人、找資源", weights:{ mazu:2, tudigong:1 } },
+        { text:"幫忙分析問題卡在哪", weights:{ wenshu:2, chenghuang:1 } },
+        { text:"直接出面處理眼前狀況", weights:{ wangye:2, guanyu:1 } },
+      ]},
+    { id:"q12", text:"以下哪一句比較接近你的人生態度？",
+      options:[
+        { text:"對人溫柔，其實很重要", weights:{ guanyin:2 } },
+        { text:"大家一起做，比自己厲害重要", weights:{ mazu:2 } },
+        { text:"沒有底線，事情一定會亂", weights:{ chenghuang:2 } },
+        { text:"先做再說，路會邊走邊出來", weights:{ taizi:2, wangye:1 } },
+      ]},
+  ];
+
+  // ====== DOM ======
+  const screenCover = document.getElementById("screenCover");
+  const screenQuiz  = document.getElementById("screenQuiz");
+  const coverIllust = document.getElementById("coverIllust");
+  const startBtn = document.getElementById("startBtn");
+  const coverHowBtn = document.getElementById("coverHowBtn");
+  const coverHow = document.getElementById("coverHow");
+
+  const quizEl = document.getElementById("quiz");
+  const resultEl = document.getElementById("result");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const submitBtn = document.getElementById("submitBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const progressEl = document.getElementById("progress");
+
+  let currentIndex = 0;
+
+  // ✅ 關鍵：答案狀態要存在 JS 物件，不依賴 DOM
+  const answersState = {}; // { q1: 2, q2: 0, ... }
+
+  function showScreen(which){
+    screenCover.classList.toggle("is-active", which === "cover");
+    screenQuiz.classList.toggle("is-active", which === "quiz");
+  }
+
+  // ====== 內建 SVG 插畫（封面 + 每題）======
+  function svgWrap(inner){ return `<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`; }
+
+  function coverSVG(){
+    return svgWrap(`
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1">
+          <stop offset="0" stop-color="currentColor" stop-opacity=".08"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="900" height="300" fill="url(#g1)"/>
+      <path d="M80 190c40-40 85-45 132-20 18-22 46-30 72-16 18-35 64-44 95-14 35-38 92-32 122 2 28-20 75-12 92 16 46-20 110-4 144 30" fill="none" stroke="currentColor" stroke-width="4" opacity=".20" stroke-linecap="round"/>
+      <path d="M120 230c36-30 78-34 118-14 20-20 46-24 70-10 18-28 54-35 82-12 32-30 84-24 112 2 26-16 64-10 80 12 44-16 100-2 130 22" fill="none" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M410 210h80l-10 36c-4 14-16 24-30 24h-0c-14 0-26-10-30-24l-10-36z" fill="currentColor" opacity=".10"/>
+        <path d="M390 200c25-18 95-18 120 0" fill="none" stroke="currentColor" stroke-width="3" opacity=".20" stroke-linecap="round"/>
+        <rect x="410" y="168" width="80" height="42" rx="14" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M450 92c-18 18-6 34 4 46 10 12 12 24-4 36" fill="none" stroke="currentColor" stroke-width="3" opacity=".22" stroke-linecap="round"/>
+        <path d="M482 102c-16 16-6 30 3 40 8 10 10 22-3 32" fill="none" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+      </g>
+      <circle cx="730" cy="88" r="44" fill="currentColor" opacity=".06"/>
+      <circle cx="730" cy="88" r="40" fill="none" stroke="currentColor" opacity=".16" stroke-width="3"/>
+    `);
+  }
+
+  const QUESTION_SVGS = [
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M80 230c80-90 180 50 260-40 70-80 130 30 210-20 70-42 120 10 220-70" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <rect x="120" y="70" width="260" height="150" rx="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <circle cx="170" cy="128" r="20" fill="currentColor" opacity=".08"/>
+        <rect x="205" y="114" width="140" height="10" rx="5" fill="currentColor" opacity=".10"/>
+        <rect x="205" y="138" width="100" height="10" rx="5" fill="currentColor" opacity=".08"/>
+        <rect x="150" y="176" width="210" height="10" rx="5" fill="currentColor" opacity=".06"/>
+      </g>
+      <g opacity=".65">
+        <rect x="520" y="86" width="260" height="130" rx="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M560 130h180" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M560 160h140" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+        <circle cx="744" cy="160" r="18" fill="currentColor" opacity=".06"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M100 230c90-90 160 30 250-40 80-62 150 40 250-40 70-58 120 0 180-50" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M190 210c70-110 140-110 210 0" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+        <path d="M240 180c40-60 70-60 110 0" fill="none" stroke="currentColor" stroke-width="3" opacity=".14"/>
+        <circle cx="300" cy="86" r="28" fill="currentColor" opacity=".06"/>
+      </g>
+      <g opacity=".65">
+        <rect x="520" y="86" width="250" height="150" rx="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M560 120h170" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M560 150h130" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+        <path d="M560 180h150" stroke="currentColor" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M80 238c120-90 190 45 290-55 70-70 150 20 220-30 90-64 130 10 220-80" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <circle cx="240" cy="150" r="40" fill="currentColor" opacity=".06"/>
+        <circle cx="360" cy="150" r="40" fill="currentColor" opacity=".06"/>
+        <circle cx="300" cy="110" r="46" fill="currentColor" opacity=".06"/>
+        <path d="M245 168c18 12 30 12 48 0" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M325 168c18 12 30 12 48 0" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+      </g>
+      <g opacity=".65">
+        <path d="M560 92h220v140H560z" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M590 132h160" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M590 162h120" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+        <circle cx="740" cy="162" r="16" fill="currentColor" opacity=".06"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M90 236c140-90 210 40 320-60 70-60 140 30 220-40 80-62 130 20 200-70" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <rect x="150" y="92" width="240" height="150" rx="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M190 130h160" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M190 160h120" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+        <path d="M190 190h150" stroke="currentColor" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+      </g>
+      <g opacity=".65">
+        <path d="M560 210l70-120 70 120" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M610 170h80" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <circle cx="650" cy="90" r="26" fill="currentColor" opacity=".06"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M80 232c120-86 190 40 280-50 90-94 160 56 270-44 80-72 120 10 200-64" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M420 220h60" stroke="currentColor" stroke-width="4" opacity=".22" stroke-linecap="round"/>
+        <path d="M450 220V110" stroke="currentColor" stroke-width="4" opacity=".22" stroke-linecap="round"/>
+        <path d="M360 130h180" stroke="currentColor" stroke-width="4" opacity=".18" stroke-linecap="round"/>
+        <path d="M380 130l-40 70h80z" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+        <path d="M520 130l-40 70h80z" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+      </g>
+      <circle cx="720" cy="92" r="36" fill="currentColor" opacity=".06"/>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M80 236c140-90 210 35 320-60 80-70 150 30 230-40 90-70 140 10 210-78" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M200 210l70-120 26 18-70 120z" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M260 90l20-30 22 16-20 30" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+        <circle cx="460" cy="120" r="30" fill="currentColor" opacity=".06"/>
+        <path d="M460 90v90" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M430 210h60" stroke="currentColor" stroke-width="3" opacity=".16" stroke-linecap="round"/>
+        <path d="M640 92c40 0 70 20 70 20v60c0 40-30 70-70 80-40-10-70-40-70-80v-60s30-20 70-20z"
+              fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M90 236c120-86 190 40 280-50 90-94 170 50 280-60 70-70 120 20 190-66" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <circle cx="250" cy="150" r="36" fill="currentColor" opacity=".06"/>
+        <circle cx="420" cy="120" r="36" fill="currentColor" opacity=".06"/>
+        <circle cx="600" cy="150" r="36" fill="currentColor" opacity=".06"/>
+        <path d="M286 150h98" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M456 128h108" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M420 156c0 30-20 52-44 52" stroke="currentColor" stroke-width="3" opacity=".14" fill="none" stroke-linecap="round"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M70 200c60-30 100-30 160 0 70-30 110-30 180 0 70-30 110-30 180 0 70-30 110-30 180 0" fill="none" stroke="currentColor" stroke-width="4" opacity=".18" stroke-linecap="round"/>
+      <path d="M70 240c60-30 100-30 160 0 70-30 110-30 180 0 70-30 110-30 180 0 70-30 110-30 180 0" fill="none" stroke="currentColor" stroke-width="4" opacity=".12" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M450 96c-22 22-8 44 6 62 14 18 18 36-6 54" fill="none" stroke="currentColor" stroke-width="3" opacity=".22" stroke-linecap="round"/>
+        <circle cx="720" cy="92" r="34" fill="currentColor" opacity=".06"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M90 236c120-86 190 40 280-50 90-94 170 50 280-60 70-70 120 20 190-66" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <rect x="200" y="92" width="360" height="150" rx="20" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M250 130h260" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M250 160h220" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+        <path d="M250 190h240" stroke="currentColor" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+        <circle cx="200" cy="168" r="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+        <circle cx="560" cy="168" r="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M90 236c120-86 190 40 280-50 90-94 170 50 280-60 70-70 120 20 190-66" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M420 92h60c0 36-20 52-40 64 20 12 40 28 40 64h-60c0-36 20-52 40-64-20-12-40-28-40-64z"
+              fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M450 156l-18 18h36z" fill="currentColor" opacity=".06"/>
+        <circle cx="700" cy="92" r="34" fill="currentColor" opacity=".06"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M80 236c140-90 210 35 320-60 80-70 150 30 230-40 90-70 140 10 210-78" fill="none" stroke="currentColor" stroke-width="4" opacity=".14" stroke-linecap="round"/>
+      <g opacity=".65">
+        <path d="M260 210c0-60 40-100 90-100s90 40 90 100" fill="none" stroke="currentColor" stroke-width="3" opacity=".18"/>
+        <path d="M310 170h100" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+        <path d="M360 130v80" stroke="currentColor" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+      </g>
+      <g opacity=".65">
+        <rect x="560" y="110" width="220" height="110" rx="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".22"/>
+        <path d="M600 150h140" stroke="currentColor" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+      </g>
+    `),
+    () => svgWrap(`
+      <rect width="900" height="300" fill="currentColor" opacity=".03"/>
+      <path d="M140 240c60-90 120-120 180-100 60 20 80 90 160 80 80-10 120-90 220-120" fill="none" stroke="currentColor" stroke-width="5" opacity=".16" stroke-linecap="round"/>
+      <path d="M140 250c60-70 120-90 180-70 60 20 80 70 160 60 80-10 120-70 220-96" fill="none" stroke="currentColor" stroke-width="4" opacity=".10" stroke-linecap="round"/>
+      <circle cx="720" cy="90" r="40" fill="currentColor" opacity=".06"/>
+      <path d="M680 90h80" stroke="currentColor" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+    `),
+  ];
+
+  // ====== 答案狀態（重要）=====
+  function getAnswers(){
+    return { ...answersState };
+  }
+
+  function scoreQuiz(answers){
+    const scores = Object.fromEntries(DEITIES.map(d => [d.id, 0]));
+    QUESTIONS.forEach(q => {
+      const opt = q.options[answers[q.id]];
+      for (const [did, w] of Object.entries(opt.weights || {})){
+        scores[did] = (scores[did] || 0) + w;
+      }
+    });
+    return scores;
+  }
+
+  function rankScores(scores){
+    return [...DEITIES].map(d => ({ deity:d, score:scores[d.id] || 0 }))
+      .sort((a,b) => b.score - a.score);
+  }
+
+  function pctBar(v, max){ return Math.round((v / Math.max(max, 1)) * 100); }
+
+  function renderQuestion(){
+    const q = QUESTIONS[currentIndex];
+
+    resultEl.style.display = "none";
+    quizEl.style.display = "block";
+
+    const svg = QUESTION_SVGS[currentIndex]?.() || "";
+
+    quizEl.innerHTML = `
+      <div class="q">
+        <div class="q-title">Q${currentIndex + 1}. ${q.text}</div>
+        <div class="q-illust" aria-hidden="true">${svg}</div>
+
+        <div class="opts">
+          ${q.options.map((opt, oi) => `
+            <label class="opt">
+              <input type="radio" name="${q.id}" value="${oi}">
+              <div>${opt.text}</div>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    // ✅ 回填答案（從 answersState）
+    if (answersState[q.id] !== undefined){
+      const picked = quizEl.querySelector(`input[name="${q.id}"][value="${answersState[q.id]}"]`);
+      if (picked) picked.checked = true;
+    }
+
+    updateNavState();
+  }
+
+  function updateProgress(){
+    const answered = Object.keys(getAnswers()).length;
+    const total = QUESTIONS.length;
+    progressEl.textContent = `第 ${currentIndex + 1}/${total} 題｜已作答 ${answered}/${total}`;
+    submitBtn.disabled = !(currentIndex === total - 1 && answered === total);
+  }
+
+  function updateNavState(){
+    const total = QUESTIONS.length;
+    prevBtn.disabled = currentIndex === 0;
+
+    const q = QUESTIONS[currentIndex];
+    const answers = getAnswers();
+    nextBtn.disabled = (answers[q.id] === undefined) || (currentIndex === total - 1);
+
+    updateProgress();
+  }
+
+  // ✅ 作答時：把答案寫入 answersState（不靠 DOM）
+  quizEl.addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t || t.type !== "radio") return;
+    answersState[t.name] = Number(t.value);
+    updateNavState();
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (currentIndex > 0){
+      currentIndex--;
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    const q = QUESTIONS[currentIndex];
+    if (answersState[q.id] === undefined) return;
+    if (currentIndex < QUESTIONS.length - 1){
+      currentIndex++;
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  // ====== modal ======
+  const imgModal = document.getElementById("imgModal");
+  const modalImg = document.getElementById("modalImg");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+  function openModal(src, title){
+    modalImg.src = src;
+    modalImg.alt = title || "圖片";
+    modalTitle.textContent = title || "";
+    imgModal.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal(){
+    imgModal.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+  }
+  imgModal.addEventListener("click", (e) => { if (e.target?.dataset?.close === "1") closeModal(); });
+  modalCloseBtn.addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && imgModal.getAttribute("aria-hidden") === "false") closeModal();
+  });
+  window.openModal = openModal;
+
+  // ====== draw overlay ======
+  const drawOverlay = document.getElementById("drawOverlay");
+  function showDrawOverlay(){
+    drawOverlay.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+  }
+  function hideDrawOverlay(){
+    drawOverlay.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+  }
+
+  // ====== 結果 ======
+  function renderResult(scores){
+    quizEl.style.display = "none";
+    resultEl.style.display = "block";
+
+    const ranked = rankScores(scores);
+    const top = ranked[0];
+    const second = ranked[1];
+    const maxScore = top.score;
+    const showSecond = second && (second.score === top.score || (top.score - second.score) <= 2);
+
+    const topHtml = `
+      <div class="r-card">
+        <div class="r-head">
+          <div>
+            <img class="r-img" src="${top.deity.imageUrl}" alt="${top.deity.name}"
+                 onclick="openModal('${top.deity.imageUrl}','${top.deity.name}')">
+            <div class="muted small" style="margin-top:8px;">${top.deity.imageCaption || ""}</div>
+          </div>
+          <div>
+            <h2 style="margin:0 0 6px 0;">結果：${top.deity.name}</h2>
+            <div style="margin-top:8px;">${top.deity.tags.map(t => `<span class="pill">${t}</span>`).join("")}</div>
+            <div style="margin:10px 0 0 0;">${top.deity.desc}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const secondHtml = showSecond ? `
+      <div class="r-card">
+        <div class="r-head">
+          <div>
+            <img class="r-img" src="${second.deity.imageUrl}" alt="${second.deity.name}"
+                 onclick="openModal('${second.deity.imageUrl}','${second.deity.name}')">
+            <div class="muted small" style="margin-top:8px;">${second.deity.imageCaption || ""}</div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 6px 0;">你也很像：${second.deity.name}</h3>
+            <div style="margin-top:8px;">${second.deity.tags.map(t => `<span class="pill">${t}</span>`).join("")}</div>
+            <div style="margin:10px 0 0 0;">${second.deity.desc}</div>
+          </div>
+        </div>
+      </div>
+    ` : `
+      <div class="r-card">
+        <h3 style="margin:0 0 6px 0;">第二名</h3>
+        <div class="muted small">差距較明顯（>2 分），所以只顯示主結果。</div>
+      </div>
+    `;
+
+    const distHtml = `
+      <div class="r-card">
+        <h3 style="margin:0 0 10px 0;">分數分佈</h3>
+        ${ranked.map(({deity, score}) => {
+          const pct = pctBar(score, maxScore);
+          return `
+            <div class="small" style="margin:10px 0 4px;"><strong>${deity.name}</strong>：${score}</div>
+            <div class="bar"><div style="width:${pct}%"></div></div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    resultEl.innerHTML = `
+      <div class="grid">
+        <div style="display:grid; gap:14px;">
+          ${topHtml}
+          ${secondHtml}
+        </div>
+        ${distHtml}
+      </div>
+    `;
+
+    resultEl.classList.remove("reveal");
+    void resultEl.offsetWidth;
+    resultEl.classList.add("reveal");
+    resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  submitBtn.addEventListener("click", () => {
+    const scores = scoreQuiz(getAnswers());
+    showDrawOverlay();
+    setTimeout(() => {
+      hideDrawOverlay();
+      renderResult(scores);
+    }, 1200);
+  });
+
+  // 回封面（清空答案）
+  resetBtn.addEventListener("click", () => {
+    for (const k of Object.keys(answersState)) delete answersState[k];
+    resultEl.style.display = "none";
+    quizEl.style.display = "block";
+    currentIndex = 0;
+    showScreen("cover");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ====== 封面互動 ======
+  coverIllust.innerHTML = coverSVG();
+  coverHowBtn.addEventListener("click", () => { coverHow.hidden = !coverHow.hidden; });
+
+  startBtn.addEventListener("click", () => {
+    showScreen("quiz");
+    currentIndex = 0;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // 初始化：先封面
+  showScreen("cover");
+</script>
+</body>
+</html>
